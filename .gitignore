@@ -2,6 +2,24 @@
 *.pdf
 !paper.pdf
 
+# Python
+__pycache__/
+*.py[cod]
+.ipynb_checkpoints/
+.venv/
+venv/
+*.egg-info/
+
+# Experiment outputs. These are never small, and a Pages site is capped at 1 GB.
+# Note: data formats (*.csv, *.parquet, ...) are deliberately NOT ignored here —
+# a blanket rule would silently drop a legitimate small results table.
+outputs/
+runs/
+wandb/
+cache/
+*.ckpt
+*.safetensors
+
 # Editor / OS noise
 .DS_Store
 Thumbs.db
