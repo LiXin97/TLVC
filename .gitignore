@@ -1,0 +1,10 @@
+# Only the camera-ready PDF belongs in this repo.
+*.pdf
+!paper.pdf
+
+# Editor / OS noise
+.DS_Store
+Thumbs.db
+*.swp
+.idea/
+.vscode/

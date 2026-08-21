@@ -1,0 +1,1089 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Target-Local Verifier Choice in Best-of-K Reasoning Selection</title>
+  <meta name="description" content="One strong process reward model is the best fixed verifier on a 34-generator, 7-verifier Best-of-K math panel — but not the best verifier for every generator. Label-free candidate statistics predict which verifier class wins, and budgeted policies beat the fixed default by roughly two points. EMNLP 2026 Findings." />
+  <meta name="author" content="Xin Li, Hao Jiang, Weisi Lin" />
+
+  <meta property="og:type" content="article" />
+  <meta property="og:title" content="Target-Local Verifier Choice in Best-of-K Reasoning Selection" />
+  <meta property="og:description" content="The best verifier is not a property of your verifier pool. It is a property of the generator you are serving." />
+  <meta property="og:url" content="https://lixin.ai/TLVC/" />
+  <meta name="twitter:card" content="summary_large_image" />
+
+  <link rel="canonical" href="https://lixin.ai/TLVC/" />
+
+  <!-- Fonts: Source Serif 4 (display + body), Inter (UI, captions, figures), IBM Plex Mono (code) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,500;0,8..60,600;0,8..60,700;1,8..60,400&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet" />
+
+  <link rel="stylesheet" href="style.css?v=1" />
+
+  <!-- Set the theme before first paint so dark-mode readers never see a white flash. -->
+  <script>
+    (function () {
+      try {
+        var t = localStorage.getItem('tlvc-theme');
+        if (!t) { t = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'; }
+        if (t === 'dark') { document.documentElement.classList.add('dark'); }
+      } catch (e) { /* private mode: fall back to the light palette */ }
+    })();
+  </script>
+</head>
+<body>
+  <div class="progress-bar" id="progress-bar" aria-hidden="true"></div>
+
+  <!-- ============================================================= -->
+  <!-- Top navigation                                                -->
+  <!-- ============================================================= -->
+  <header class="topbar" id="topbar">
+    <div class="topbar__inner">
+      <a class="topbar__brand" href="#top">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 32 32" width="22" height="22" fill="none">
+            <rect x="3" y="5" width="26" height="22" rx="4" class="bm-frame"/>
+            <path d="M8 22 C 13 22, 14 10, 24 10" class="bm-a"/>
+            <path d="M8 22 C 13 22, 15 20, 24 20" class="bm-b"/>
+          </svg>
+        </span>
+        <span class="brand-text">Target&#8209;Local&nbsp;Verifier&nbsp;Choice</span>
+      </a>
+      <nav class="topbar__nav">
+        <a href="#mismatch" class="topbar__link">Finding</a>
+        <a href="#policies" class="topbar__link">Policies</a>
+        <a href="#deploy" class="topbar__link">Deployment</a>
+        <a href="#cite" class="topbar__link">Cite</a>
+        <a href="https://github.com/LiXin97/TLVC" class="topbar__link topbar__link--cta" target="_blank" rel="noopener">Code</a>
+        <button id="theme-toggle" class="icon-btn" aria-label="Toggle dark mode" title="Toggle theme">
+          <svg class="icon-sun" viewBox="0 0 24 24" width="17" height="17"><circle cx="12" cy="12" r="4.5"/><g><line x1="12" y1="1.5" x2="12" y2="4"/><line x1="12" y1="20" x2="12" y2="22.5"/><line x1="1.5" y1="12" x2="4" y2="12"/><line x1="20" y1="12" x2="22.5" y2="12"/><line x1="4.2" y1="4.2" x2="6" y2="6"/><line x1="18" y1="18" x2="19.8" y2="19.8"/><line x1="19.8" y1="4.2" x2="18" y2="6"/><line x1="6" y1="18" x2="4.2" y2="19.8"/></g></svg>
+          <svg class="icon-moon" viewBox="0 0 24 24" width="17" height="17"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5Z"/></svg>
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <span id="top"></span>
+
+  <div class="layout">
+
+    <!-- ---------- Table of Contents (sticky sidebar) ---------- -->
+    <aside class="toc" id="toc" aria-label="Table of contents">
+      <p class="toc__title">Contents</p>
+      <nav class="toc__nav">
+        <a href="#reuse"      class="toc__item">The reuse assumption</a>
+        <a href="#panel"      class="toc__item">The panel</a>
+        <a href="#mismatch"   class="toc__item">Target-local mismatch</a>
+        <a href="#diagnostic" class="toc__item">Reading it off the candidates</a>
+        <a href="#policies"   class="toc__item">A budgeted response menu</a>
+        <a href="#limits"     class="toc__item">Where it holds, where it breaks</a>
+        <a href="#deploy"     class="toc__item">What to actually deploy</a>
+        <a href="#takeaways"  class="toc__item">Takeaways</a>
+      </nav>
+    </aside>
+
+    <!-- ---------- Main article ---------- -->
+    <main class="article">
+
+      <!-- ========================================================= -->
+      <!-- HERO                                                      -->
+      <!-- ========================================================= -->
+      <section class="hero" id="hero">
+        <p class="hero__kicker">Findings of EMNLP 2026 &nbsp;·&nbsp; Nanyang Technological University</p>
+
+        <h1 class="hero__title">Target-Local Verifier Choice in Best-of-K Reasoning Selection</h1>
+        <p class="hero__dek">The best verifier is not a property of your verifier pool. It is a property of the generator you are serving.</p>
+
+        <p class="hero__subtitle">
+          Best-of-K pipelines sample K candidate solutions, score them with a reward model, and keep the
+          top-ranked answer — and in multi-generator deployments, that one verifier is
+          <b>reused across every generator</b>. We test that reuse assumption on a matched
+          <b>34-generator × 7-verifier</b> math panel at K=64. A 7B process reward model is
+          the strongest fixed verifier, but it is <span class="u-v">not the best verifier for every
+          generator</span>: a per-target single-verifier oracle still gains
+          <span class="u-up">+1.6&nbsp;pp</span>. The mismatch is visible in
+          <span class="u-p">label-free statistics of the candidate texts</span>, before any verifier is run.
+        </p>
+
+        <div class="hero__links" aria-label="Resources">
+          <!-- TODO(author): replace the three placeholder hrefs once the artifacts are uploaded. -->
+          <a class="pill" href="./paper.pdf" target="_blank" rel="noopener">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+            Paper (PDF)
+          </a>
+          <a class="pill" href="https://arxiv.org/abs/XXXX.XXXXX" target="_blank" rel="noopener">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+            arXiv
+          </a>
+          <a class="pill" href="https://github.com/LiXin97/TLVC" target="_blank" rel="noopener">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M12 .5a12 12 0 0 0-3.79 23.4c.6.1.82-.26.82-.58v-2.2c-3.34.72-4.04-1.6-4.04-1.6-.55-1.4-1.34-1.77-1.34-1.77-1.09-.75.08-.73.08-.73 1.2.08 1.84 1.24 1.84 1.24 1.07 1.84 2.81 1.31 3.5 1 .1-.78.42-1.31.76-1.61-2.67-.3-5.47-1.34-5.47-5.96 0-1.32.47-2.39 1.24-3.23-.13-.3-.54-1.53.11-3.18 0 0 1.01-.32 3.3 1.23a11.5 11.5 0 0 1 6.01 0c2.29-1.55 3.3-1.23 3.3-1.23.65 1.65.24 2.88.12 3.18.77.84 1.23 1.91 1.23 3.23 0 4.63-2.8 5.65-5.48 5.95.43.37.81 1.1.81 2.22v3.29c0 .32.22.69.83.58A12 12 0 0 0 12 .5z"/></svg>
+            Code &amp; score matrices
+          </a>
+          <span class="pill pill--soon" title="Links are placeholders until the artifacts are released">links coming soon</span>
+        </div>
+
+        <div class="hero__byline">
+          <p class="authors"><a class="author-link" href="https://lixin.ai/" target="_blank" rel="noopener">Xin Li</a>
+            &nbsp;·&nbsp; <a class="author-link" href="https://scholar.google.com/citations?user=jVrbKeUAAAAJ" target="_blank" rel="noopener">Hao Jiang</a>
+            &nbsp;·&nbsp; <a class="author-link" href="https://scholar.google.com/citations?user=D_S41X4AAAAJ" target="_blank" rel="noopener">Weisi Lin</a></p>
+          <p class="affils">Nanyang Technological University, Singapore &nbsp;·&nbsp; 34 generators · 7 verifiers · K=64 · 300 problems per target</p>
+        </div>
+
+        <figure class="hero__figure figure--wide">
+          <div class="card">
+            <div class="card__head">
+              <div>
+                <h4 class="card__title">Three reference points on the 22-generator policy panel</h4>
+                <p class="card__sub">Mean top-1 pick@1 over 300 held-out math problems · K=64 · seed 47</p>
+              </div>
+            </div>
+            <div class="chart" id="chart-headroom"></div>
+          </div>
+          <figcaption>
+            <b>Fixed PRM leaves money on the table twice over.</b> Deploying the single strongest verifier
+            everywhere scores <b class="num">43.02%</b>. Committing to the best verifier <i>per generator</i>
+            scores <b class="num">44.86%</b> (<span class="u-up">+1.85&nbsp;pp</span>) — a modest gap that is
+            nonetheless a free lunch, since the verifiers are already trained. Picking the best of the seven
+            verifiers <i>per problem</i> with hindsight scores <b class="num">52.47%</b>
+            (<span class="u-up">+9.45&nbsp;pp</span>): an in-pool upper bound that no selector restricted to
+            these seven top picks can exceed, and mostly still open.
+          </figcaption>
+        </figure>
+      </section>
+
+      <!-- ========================================================= -->
+      <!-- TL;DR                                                     -->
+      <!-- ========================================================= -->
+      <section class="tldr" aria-label="Summary">
+        <h2 class="tldr__kicker">In one minute</h2>
+        <ol class="tldr__list">
+          <li>
+            On a matched <b>34-generator × 7-verifier</b> math panel at K=64, a 7B process reward model
+            (<b>PRM-7B</b>) is the strongest fixed verifier — and still leaves
+            <b class="u-up">+1.6&nbsp;pp</b> of pick@1 to a per-target single-verifier oracle. The local
+            winners split across all three verifier classes, so this is not a search for a weaker baseline.
+          </li>
+          <li>
+            The mismatch is <b>partly predictable before scoring</b>. Four label-free statistics of the
+            candidate texts — boxed-answer rate, log length, answer-cluster entropy, max-cluster share —
+            classify the coarse <span class="u-p">PRM</span>/<span class="u-v">outcome-verifier</span> regime
+            at <b>19/21</b> under target leave-one-out on the first-pass panel and <b>27/32</b> on the
+            combined panel.
+          </li>
+          <li>
+            Three budgeted policies beat the fixed default on the 22-target panel:
+            score fusion <b class="u-up">+2.35&nbsp;pp</b>, a labelled PRM-only arbiter
+            (<b>PVA-Adapt</b>) <b class="u-up">+2.26&nbsp;pp</b> at unchanged online cost, and a no-label
+            gated router <b class="u-up">+1.41&nbsp;pp</b>. On a held-out AIME 2026 slice, PVA-Adapt gains
+            <b class="u-up">+3.88&nbsp;pp</b>.
+          </li>
+          <li>
+            A <b>second candidate-bank draw</b> is the honest stress test. Fusion and PVA-Adapt stay positive
+            with confidence intervals above zero; the no-label router weakens to
+            <b>+0.92&nbsp;pp</b> with its CI crossing zero. We therefore report a
+            <b>configuration-conditioned deployment diagnostic</b>, not a universal routing rule — and a
+            supervised fine-tuning replication finds <b class="u-down">no positive transfer</b> from
+            better-selected traces.
+          </li>
+        </ol>
+      </section>
+
+      <!-- ========================================================= -->
+      <!-- 01 · THE REUSE ASSUMPTION                                 -->
+      <!-- ========================================================= -->
+      <section class="section" id="reuse">
+        <p class="section__num">Part 01</p>
+        <h2 class="section__title">One verifier, many generators</h2>
+
+        <p>
+          Verifier-guided selection is now standard infrastructure. Sample K candidate solutions, score
+          each with a reward model, return the top-ranked answer. It is cheap relative to training, it
+          composes with any generator, and it reliably converts sampling compute into accuracy.
+        </p>
+
+        <p>
+          A production service, though, rarely serves one generator. It serves a fleet — different sizes,
+          different families, base and instruct, reasoning-tuned and not — and it almost always
+          <b>reuses one verifier across all of them</b>. That is an operational assumption, not a measured
+          one: it holds if the best verifier is a property of the verifier pool, and fails if the best
+          verifier depends on the candidate distribution being served.
+        </p>
+
+        <div class="note">
+          <p class="note__label">The unit of analysis</p>
+          <p>
+            Throughout, a <b>target</b> is the served candidate distribution induced by a generator, its
+            prompt template, its decoding settings, and its answer-extraction protocol. It is not a model
+            name. Change the prompt and you may change the target — which is exactly why the diagnostic
+            below has to be recomputable, label-free, whenever the configuration changes.
+          </p>
+        </div>
+
+        <p>
+          Most verifier work asks how to build a <i>stronger</i> verifier, or how much test-time compute to
+          spend on a prompt. Compute-allocation work predicts per-prompt difficulty and chooses how much
+          decoding or search effort to spend. Router work sends prompts to <i>generators</i> under
+          quality/cost tradeoffs. We ask a different question, and it changes what is being allocated:
+          we hold the candidate set fixed and allocate <b>verifier identity</b>.
+        </p>
+
+        <div class="insights">
+          <div class="insight">
+            <p class="insight__n">01</p>
+            <div>
+              <h3>A target-local verifier allocation study</h3>
+              <p>A matched 34-generator × 7-verifier math panel showing that fixed PRM-7B is the strongest
+                global verifier yet still leaves +1.6&nbsp;pp to a per-target single-verifier oracle.</p>
+            </div>
+          </div>
+          <div class="insight">
+            <p class="insight__n">02</p>
+            <div>
+              <h3>A label-free diagnostic and budgeted policies</h3>
+              <p>Four candidate-text features predict the coarse PRM/V4 regime and support a gated router,
+                PRM+V4 score fusion, and a labelled PRM-only arbiter that runs at fixed online cost.</p>
+            </div>
+          </div>
+          <div class="insight">
+            <p class="insight__n">03</p>
+            <div>
+              <h3>Robustness and limits, reported symmetrically</h3>
+              <p>Family and architecture holdouts, prompt-template stress tests, an AIME 2026 calibration
+                holdout, a second candidate-bank draw, a small code pilot — and a negative SFT-transfer
+                result we did not hope for.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ========================================================= -->
+      <!-- 02 · THE PANEL                                            -->
+      <!-- ========================================================= -->
+      <section class="section" id="panel">
+        <p class="section__num">Part 02</p>
+        <h2 class="section__title">The panel: 34 targets, 7 verifiers, one frozen eval mix</h2>
+
+        <p>
+          Everything downstream depends on the comparison being <i>matched</i>: the same problems, the same
+          candidates, the same extraction, with only the verifier changing. Every generator produces
+          <b>K=64</b> candidates per problem at <code>T=0.7</code>, <code>top-p=0.95</code>,
+          <code>max_new=4096</code>, seed 47. Every verifier consumes the full candidate trace, and
+          selection is argmax. The metric is <b>top-1 pick@1</b>, averaged over the problem set.
+        </p>
+
+        <div class="specs">
+          <div class="spec">
+            <p class="spec__label">Targets</p>
+            <p class="spec__value">34 generators</p>
+            <p class="spec__note">A 22-generator first-pass panel spanning 13 model families carries the main
+              policy comparison; 12 second-pass generators test whether the pattern persists after the
+              diagnostic is frozen.</p>
+          </div>
+          <div class="spec">
+            <p class="spec__label">Verifiers</p>
+            <p class="spec__value">3 classes, 7 models</p>
+            <p class="spec__note"><span class="u-p">PRM</span>: Qwen2.5-Math-PRM-7B, step-level.
+              <span class="u-v">V4</span>: 2B/4B/9B Bradley–Terry outcome verifiers trained on within-problem
+              math candidate pairs. <span class="u-o">ORM</span>: 2B/4B/9B scalar outcome reward models.</p>
+          </div>
+          <div class="spec">
+            <p class="spec__label">Eval mix</p>
+            <p class="spec__value">300 problems, frozen</p>
+            <p class="spec__note">AIME 2024 (30), AIME 2025 (30), AIME 2026 (30), OlympiadBench-math-hard
+              (110), MATH-500 (100) — identical across every generator, so no target gets an easier slice.</p>
+          </div>
+        </div>
+
+        <details class="aside">
+          <summary>Which generators are in the panel?</summary>
+          <p>
+            <b>First pass (22 targets, 13 families).</b> Qwen3.5-Base and Qwen3.5-Instruct, Qwen3 across
+            0.6B–32B, Phi-4-mini and Phi-4-mini-reasoning, Llama-3.2, SmolLM3, Falcon-H1, Granite-3.1,
+            DeepSeek-R1-Distill-Qwen, InternLM3, OLMo-2, Hermes-4, and QwQ.
+          </p>
+          <p>
+            <b>Second pass (12 targets).</b> Qwen2.5-Instruct across five dense scales,
+            Qwen2.5-Math-7B-Instruct, Mistral-Nemo-12B, Phi-4 14B, Yi-1.5-34B-Chat,
+            Qwen3-30B-A3B-Instruct-2507, DeepSeek-R1-Distill-Llama-70B, and GPT-OSS-120B. These were added
+            after the diagnostic was fitted, which is what makes the combined leave-one-out number in
+            Part 04 worth reading.
+          </p>
+        </details>
+
+        <div class="note">
+          <p class="note__label">What a "local winner" is, and is not</p>
+          <p>
+            Local-winner labels are <b>point estimates on a fixed candidate bank</b>. We use them as a
+            mismatch diagnostic, not as 34 individually significant claims. Of the 22 winner-vs-runner-up
+            McNemar tests on the first-pass panel, 10 are significant uncorrected at α=0.05, 8 survive
+            Holm–Bonferroni, and 10 survive Benjamini–Hochberg. Every deployment claim in Part 05 is
+            evaluated separately, as a panel-average gain over fixed PRM.
+          </p>
+        </div>
+      </section>
+
+      <!-- ========================================================= -->
+      <!-- 03 · THE MISMATCH                                         -->
+      <!-- ========================================================= -->
+      <section class="section" id="mismatch">
+        <p class="section__num">Part 03</p>
+        <h2 class="section__title">The best fixed verifier is not the best local verifier</h2>
+
+        <p>
+          PRM-7B wins the aggregate cleanly. Averaged over the <b>22</b> first-pass targets it is the
+          strongest single fixed verifier — <b class="num">43.02%</b> pick@1, with the next best fixed
+          choice (V4-9B) trailing at <b class="num">38.91%</b>. If the question were
+          "which one verifier should I train and ship?", the answer would be settled.
+        </p>
+
+        <p>
+          It is not settled per target. On the 22-target panel the local winners split
+          <b class="u-p">13 PRM</b> / <b class="u-v">8 V4</b> / <b class="u-o">1 ORM-boundary</b>;
+          on the 12 second-pass targets, <b class="u-p">8</b> / <b class="u-v">3</b> / <b class="u-o">1</b>.
+          Because winners land in all three classes rather than clustering on one weaker family, the effect
+          is a genuine allocation problem and not an artifact of a soft baseline.
+        </p>
+
+        <figure class="figure figure--wide">
+          <div class="card">
+            <div class="card__head">
+              <div>
+                <h4 class="card__title">Where fixed PRM is not the local winner</h4>
+                <p class="card__sub">Best local verifier's gain over fixed PRM-7B, 22-target first-pass panel (pp)</p>
+              </div>
+            </div>
+            <div class="legend" aria-hidden="true">
+              <span class="legend__item"><span class="legend__swatch legend__swatch--prm"></span>PRM local winner</span>
+              <span class="legend__item"><span class="legend__swatch legend__swatch--v4"></span>V4 local winner</span>
+              <span class="legend__item"><span class="legend__swatch legend__swatch--orm"></span>ORM boundary winner</span>
+            </div>
+            <div class="chart" id="chart-winners"></div>
+          </div>
+          <figcaption>
+            <b>Thirteen targets keep PRM; nine do not.</b> The thirteen PRM-local targets collapse into one
+            grey row at zero — fixed PRM already is their local winner. The nine remaining targets range from
+            <b class="num">+0.66&nbsp;pp</b> at the ORM regime boundary up to
+            <b class="num">+8.33&nbsp;pp</b> for Qwen3.5-9B-Base. Comparing each of those nine winners
+            directly against fixed PRM gives <b>4/9</b> Holm-significant contrasts (6/9 raw, 6/9
+            Benjamini–Hochberg): the high-margin cases are statistically supported, the boundary cases are
+            descriptive.
+          </figcaption>
+        </figure>
+
+        <h3 class="subhead subhead--result">
+          Scale does not explain it
+          <span class="subhead__tag">three families, three directions</span>
+        </h3>
+
+        <p>
+          The obvious hypothesis is that bigger, better generators simply outgrow the PRM. Three family-scale
+          views inside the panel move in <i>three different directions</i>, which rules that out:
+        </p>
+
+        <ul class="ticklist">
+          <li><b>Qwen3.5-Base (0.8B → 9B)</b> moves <span class="u-p">PRM</span> →
+            <span class="u-v">V4</span>: PRM-class at 0.8B (McNemar p=0.018), then V4 winners at 4B and 9B
+            beating fixed PRM by <span class="u-up">+6.00</span> and <span class="u-up">+8.33&nbsp;pp</span>,
+            both surviving the direct winner-vs-PRM Holm comparison.</li>
+          <li><b>Qwen3 (0.6B → 32B)</b> moves the <i>opposite</i> way: V4-class from 1.7B to 4B, a crossover
+            near 8B, and PRM at 32B by <span class="u-up">+8.33&nbsp;pp</span> (p=0.0015).</li>
+          <li><b>Phi (3-mini → 3-medium → 4)</b> never crosses over at all: all three stay
+            <span class="u-p">PRM</span>-class with p&lt;0.05, but the margin shrinks steadily from
+            +13.67&nbsp;pp to +5.33&nbsp;pp.</li>
+        </ul>
+
+        <p>
+          Two families of similar capability moving in opposite directions is the cleanest evidence that the
+          driver is the <b>candidate distribution</b>, not raw ability. The next section makes that concrete:
+          the two trajectories are visible in the candidate texts themselves.
+        </p>
+      </section>
+
+      <!-- ========================================================= -->
+      <!-- 04 · THE DIAGNOSTIC                                       -->
+      <!-- ========================================================= -->
+      <section class="section" id="diagnostic">
+        <p class="section__num">Part 04</p>
+        <h2 class="section__title">Reading the regime off the candidates, before scoring</h2>
+
+        <p>
+          A mismatch you can only detect by running all seven verifiers is not operationally useful — you
+          would have already paid for the answer. So we ask whether the regime is visible in the candidate
+          set alone. For each routable target we compute four statistics over its K=64 candidate texts:
+          <b>boxed-answer rate</b>, <b>log candidate length</b>, <b>answer-cluster entropy</b>, and
+          <b>max-cluster share</b>. No labels, no verifier scores.
+        </p>
+
+        <figure class="figure figure--wide">
+          <div class="card">
+            <div class="card__head">
+              <div>
+                <h4 class="card__title">Two families walking opposite ways through feature space</h4>
+                <p class="card__sub">Answer-cluster entropy vs. candidate length · point colour is the observed local regime</p>
+              </div>
+            </div>
+            <div class="legend" aria-hidden="true">
+              <span class="legend__item"><span class="legend__swatch legend__swatch--prm"></span>PRM regime</span>
+              <span class="legend__item"><span class="legend__swatch legend__swatch--v4"></span>V4 regime</span>
+              <span class="legend__item"><span class="legend__swatch legend__swatch--orm"></span>ORM boundary</span>
+              <span class="legend__item"><span class="legend__dash legend__dash--a"></span>Qwen3.5-Base sweep</span>
+              <span class="legend__item"><span class="legend__dash legend__dash--b"></span>Qwen3 sweep</span>
+            </div>
+            <div class="chart" id="chart-features"></div>
+          </div>
+          <figcaption>
+            <b>Same axis, opposite walks.</b> Scaling Qwen3.5-Base holds format almost fixed while
+            answer-cluster entropy collapses (1.54 → 0.20) — coherent candidate banks where outcome-style
+            verifiers win. Scaling Qwen3 instead reshapes the format between 4B and 8B (boxed rate
+            51% → 85% → 97%, length ~7.7k → ~2.2k → ~1.1k chars) and entropy climbs back to 1.22, which is
+            where PRM takes over. Pass@64 at the two large endpoints is nearly identical (70.7% vs 71.0%), so
+            an ability-only story does not fit. This is correlational, and low-margin endpoints are
+            seed-sensitive.
+          </figcaption>
+        </figure>
+
+        <figure class="figure figure--wide">
+          <div class="card card--table">
+            <div class="card__head">
+              <div>
+                <h4 class="card__title">Per-target candidate statistics along the two scale sweeps</h4>
+                <p class="card__sub">Target averages over the K=64 bank · seed 47</p>
+              </div>
+            </div>
+            <div class="table-wrap">
+              <table class="dtable">
+                <thead>
+                  <tr>
+                    <th scope="col">Target</th>
+                    <th scope="col" class="n">Boxed %</th>
+                    <th scope="col" class="n">Length (geo-mean chars)</th>
+                    <th scope="col" class="n">Answer entropy</th>
+                    <th scope="col">Local regime</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr><td>Qwen3.5-0.8B-Base</td><td class="n">47</td><td class="n">~4.0k</td><td class="n">1.54</td><td class="cls cls--prm">PRM</td></tr>
+                  <tr><td>Qwen3.5-2B-Base</td><td class="n">49</td><td class="n">~4.3k</td><td class="n">0.84</td><td class="cls cls--orm">ORM (boundary)</td></tr>
+                  <tr><td>Qwen3.5-4B-Base</td><td class="n">53</td><td class="n">~5.7k</td><td class="n">0.20</td><td class="cls cls--v4">V4</td></tr>
+                  <tr><td>Qwen3.5-9B-Base</td><td class="n">55</td><td class="n">~6.0k</td><td class="n">0.27</td><td class="cls cls--v4">V4</td></tr>
+                  <tr><td>Qwen3-0.6B</td><td class="n">47</td><td class="n">~8.2k</td><td class="n">0.67</td><td class="cls cls--v4">V4</td></tr>
+                  <tr><td>Qwen3-4B</td><td class="n">51</td><td class="n">~7.7k</td><td class="n">0.10</td><td class="cls cls--v4">V4</td></tr>
+                  <tr><td>Qwen3-8B</td><td class="n">85</td><td class="n">~2.2k</td><td class="n">0.98</td><td class="cls cls--prm">PRM</td></tr>
+                  <tr><td>Qwen3-32B</td><td class="n">97</td><td class="n">~1.1k</td><td class="n">1.22</td><td class="cls cls--prm">PRM</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+          <figcaption>
+            The same eight rows plotted above. Read as description, not mechanism: these features can encode
+            style, extraction regularity, or difficulty as easily as reasoning quality, so the paper reads
+            them diagnostically rather than causally.
+          </figcaption>
+        </figure>
+
+        <h3 class="subhead subhead--result">
+          How well does it predict?
+          <span class="subhead__tag">19/21 first pass · 27/32 combined</span>
+        </h3>
+
+        <p>
+          An L2-regularised classifier on those four features, evaluated under <b>target leave-one-out</b>,
+          recovers the point-estimate PRM/V4 regime on <b>19 of 21</b> first-pass routable targets
+          (90.5%, Wilson CI95 [71.1, 97.3]%) and <b>27 of 32</b> on the combined panel. A permutation null on
+          the first-pass panel gives <b>p=0.0003</b>; the combined-panel V4 prior is 12/32 = 37.5%, so the
+          combined number is well above base rate. Adding the second-pass targets costs roughly nine points
+          of accuracy — the honest cost of extrapolating a fitted diagnostic to generators it never saw.
+        </p>
+
+        <p>
+          The signal is not one lucky number. It survives being taken apart:
+        </p>
+
+        <ul class="ticklist">
+          <li><b>Family and architecture holdouts</b>: 11/12 and 20/21 correct when whole families or whole
+            architectures are held out of training.</li>
+          <li><b>Feature ablations</b>: dropping boxed-rate or dropping length individually still leaves
+            20/21 — no single surface statistic is carrying the classifier.</li>
+          <li><b>Parser and style controls</b>: 19–20/21 under style-stripped extraction.</li>
+          <li><b>The obvious cheap baseline fails</b>: a metadata-only router keyed on model size and
+            training tags collapses to 13/21, and loses <span class="u-down">−0.67&nbsp;pp</span> against
+            fixed PRM. Knowing the model card is not enough; you have to look at what it actually generated.</li>
+          <li><b>Re-fit on an expanded 9-verifier pool</b> (adding two non-Qwen verifiers, see Part 06):
+            29/34 = 85.3%, against a 52.9% base rate.</li>
+        </ul>
+
+        <div class="note note--warn">
+          <p class="note__label">Scope, stated up front</p>
+          <p>
+            The diagnostic certifies a <b>generator × prompt × decoding configuration</b>, not a model. When
+            the configuration changes, it is recomputed — which is cheap, because it needs no labels and no
+            verifier scores. Coefficient signs are descriptive, not causal.
+          </p>
+        </div>
+      </section>
+
+      <!-- ========================================================= -->
+      <!-- 05 · POLICIES                                             -->
+      <!-- ========================================================= -->
+      <section class="section" id="policies">
+        <p class="section__num">Part 05</p>
+        <h2 class="section__title">A budgeted response menu, not a new verifier</h2>
+
+        <p>
+          The diagnostic is only worth having if it changes what you ship. We turn it into a menu of
+          policies indexed by two budgets a practitioner actually controls: <b>how many gold labels</b> you
+          can afford on probe problems, and <b>how much online verifier scoring</b> you can afford per
+          request. Every policy is evaluated as a panel-average delta against fixed PRM-7B, with
+          bootstrap CIs over targets.
+        </p>
+
+        <div class="specs">
+          <div class="spec">
+            <p class="spec__label">Zero labels, ≤1× cost</p>
+            <p class="spec__value">Gated router</p>
+            <p class="spec__note">Draw B=300 unlabeled problems, generate K=64 candidates, compute the four
+              statistics, and route to PRM or V4-2B only when confidence clears the nested-CV gate
+              (modal 0.7). Otherwise fall back to PRM.</p>
+          </div>
+          <div class="spec">
+            <p class="spec__label">Zero labels, 1.3× cost</p>
+            <p class="spec__value">PRM + V4 fusion</p>
+            <p class="spec__note">Skip the choice entirely: score every candidate with both PRM-7B and
+              V4-2B and fuse. Mixes at the candidate level rather than committing to one verifier per
+              target, so it is not bounded by the per-target oracle.</p>
+          </div>
+          <div class="spec">
+            <p class="spec__label">75 labels, 1× cost</p>
+            <p class="spec__value">PVA-Adapt</p>
+            <p class="spec__note">Turn m=75 labelled probe problems into answer-matched candidate labels and
+              train a target-local scorer over PRM scores plus the label-free candidate features. Online cost
+              matches fixed PRM exactly.</p>
+          </div>
+        </div>
+
+        <figure class="figure figure--wide">
+          <div class="card">
+            <div class="card__head">
+              <div>
+                <h4 class="card__title">Every policy against the fixed-PRM default</h4>
+                <p class="card__sub">Mean ∆ pick@1 with bootstrap CI95 over the 22 first-pass targets (pp) · seed 47</p>
+              </div>
+            </div>
+            <div class="legend" aria-hidden="true">
+              <span class="legend__item"><span class="legend__swatch legend__swatch--ci"></span>bootstrap CI95 over targets</span>
+              <span class="legend__item"><span class="legend__swatch legend__swatch--prm"></span>mean ∆</span>
+            </div>
+            <div class="chart" id="chart-forest"></div>
+          </div>
+          <figcaption>
+            <b>Two policies clear zero comfortably; one cheap baseline goes backwards.</b> Self-consistency
+            voting — the obvious label-free alternative — actually <i>loses</i> 1.98&nbsp;pp to fixed PRM,
+            with a worst target of −14.67&nbsp;pp. The dashed marker is the per-target single-verifier oracle
+            (+1.85&nbsp;pp); fusion and PVA-Adapt land above it because they arbitrate at the candidate level
+            and are not members of that policy class.
+          </figcaption>
+        </figure>
+
+        <figure class="figure figure--wide">
+          <div class="card card--table">
+            <div class="card__head">
+              <div>
+                <h4 class="card__title">Budgeted policy results</h4>
+                <p class="card__sub">22 first-pass targets · ∆ and worst-case ∆ pick@1 vs. fixed PRM, in percentage points</p>
+              </div>
+            </div>
+            <div class="table-wrap">
+              <table class="dtable">
+                <thead>
+                  <tr>
+                    <th scope="col">Policy</th>
+                    <th scope="col">Signals</th>
+                    <th scope="col" class="n">Labels</th>
+                    <th scope="col" class="n">Test cost</th>
+                    <th scope="col" class="n">∆ (pp)</th>
+                    <th scope="col" class="n">Worst</th>
+                    <th scope="col" class="n">W/T/L</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr class="grouprow"><td colspan="7">No labels · one verifier or cheap selection</td></tr>
+                  <tr class="is-ref">
+                    <td class="policy">fixed PRM</td><td>PRM scores</td><td class="n">0</td><td class="n">1×</td>
+                    <td class="n">0.00</td><td class="n">0.00</td><td class="n wtl">—</td>
+                  </tr>
+                  <tr>
+                    <td class="policy">SC vote</td><td>answers</td><td class="n">0</td><td class="n">cheap</td>
+                    <td class="n"><span class="neg">−1.98</span> <span class="ci">[−4.36, +0.27]</span></td>
+                    <td class="n neg">−14.67</td><td class="n wtl">9/0/13</td>
+                  </tr>
+                  <tr>
+                    <td class="policy">cluster + PRM top-3</td><td>answers + PRM</td><td class="n">0</td><td class="n">1×</td>
+                    <td class="n"><span class="pos">+0.89</span> <span class="ci">[+0.27, +1.56]</span></td>
+                    <td class="n neg">−1.33</td><td class="n wtl">12/2/8</td>
+                  </tr>
+                  <tr>
+                    <td class="policy">gated router</td><td>candidate text</td><td class="n">0</td><td class="n">≤1×</td>
+                    <td class="n"><span class="pos">+1.41</span> <span class="ci">[+0.21, +2.76]</span></td>
+                    <td class="n neg">−3.33</td><td class="n wtl">7/12/2</td>
+                  </tr>
+                  <tr class="grouprow"><td colspan="7">No labels · extra test-time scoring</td></tr>
+                  <tr class="is-lead">
+                    <td class="policy">PRM + V4-2B fusion</td><td>PRM + V4 scores</td><td class="n">0</td><td class="n">1.3×</td>
+                    <td class="n"><span class="pos">+2.35</span> <span class="ci">[+1.09, +3.53]</span></td>
+                    <td class="n neg">−3.33</td><td class="n wtl">16/0/6</td>
+                  </tr>
+                  <tr class="grouprow"><td colspan="7">75 labelled probes · offline calibration</td></tr>
+                  <tr>
+                    <td class="policy">PVA-Calibrate</td><td>labels + PRM</td><td class="n">75</td><td class="n">1×</td>
+                    <td class="n"><span class="pos">+1.12</span> <span class="ci">[+0.14, +2.31]</span></td>
+                    <td class="n neg">−1.31</td><td class="n wtl">7/8/7</td>
+                  </tr>
+                  <tr class="is-lead">
+                    <td class="policy">PVA-Adapt PRM-only</td><td>labels + PRM</td><td class="n">75K</td><td class="n">1×</td>
+                    <td class="n"><span class="pos">+2.26</span> <span class="ci">[+1.11, +3.42]</span></td>
+                    <td class="n neg">−1.87</td><td class="n wtl">15/0/7</td>
+                  </tr>
+                  <tr>
+                    <td class="policy">PVA-Adapt full-7</td><td>labels + 7 scores</td><td class="n">75K</td><td class="n">5.4×</td>
+                    <td class="n"><span class="pos">+2.02</span> <span class="ci">[+0.95, +3.05]</span></td>
+                    <td class="n neg">−2.39</td><td class="n wtl">17/0/5</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+          <figcaption>
+            Subscripts are bootstrap 95% CIs over targets, excluding generation-seed variance.
+            <b>75K</b> denotes answer-matched candidate labels derived from 75 labelled problems. W/T/L counts
+            win/tie/loss targets. Note the shape of the router's row: it abstains on 12 of 21 routable
+            targets by design, which is why its tie count is so high and its worst case so bounded.
+          </figcaption>
+        </figure>
+
+        <div class="note">
+          <p class="note__label">Why the cheap variant is the one to ship</p>
+          <p>
+            <b>PVA-Adapt PRM-only</b> (+2.26&nbsp;pp) beats <b>PVA-Adapt full-7</b> (+2.02&nbsp;pp) while
+            running at <b>1×</b> online cost instead of 5.4×. That is not a claim that fewer verifier
+            features are intrinsically better — extra verifier-score features can add calibration variance at
+            m=75 — but it does mean the deployment-efficient variant is also the strongest labelled one here.
+            The gain comes from target-local adaptation and candidate features, not from the ensemble.
+          </p>
+        </div>
+
+        <h3 class="subhead subhead--result">
+          How many labels do you actually need?
+          <span class="subhead__tag">m=30 starts paying</span>
+        </h3>
+
+        <figure class="figure figure--wide">
+          <div class="card">
+            <div class="card__head">
+              <div>
+                <h4 class="card__title">Label-budget curve</h4>
+                <p class="card__sub">∆ pick@1 vs. fixed PRM · 22-target seed-47 panel · 50 calibration resamples, paired-bootstrap CI95</p>
+              </div>
+            </div>
+            <div class="chart" id="chart-mcurve"></div>
+          </div>
+          <figcaption>
+            <b>The arbiter is worth its labels well before m=100.</b> Full-7 PVA-Adapt is barely positive at
+            m=20 ([+0.07, +2.25]), reaches a comfortable margin at m=30, and keeps climbing through m=100.
+            PVA-Calibrate — which only picks a verifier <i>class</i> rather than arbitrating candidates — is
+            consistently weaker and only clears zero at m=75 and m=100. Choosing per candidate beats choosing
+            per class at the same label budget.
+          </figcaption>
+        </figure>
+
+        <details class="aside">
+          <summary>What the router actually does, target by target</summary>
+          <p>
+            The gated router changes the verifier on <b>9 of 21</b> routable targets, gaining
+            <b>+3.30&nbsp;pp</b> on those changed targets and <b>+1.41&nbsp;pp</b> overall; it leaves the
+            other 12 at PRM. Its two routed losses are Qwen3-0.6B (−2.67&nbsp;pp) and QwQ-32B
+            (−3.33&nbsp;pp).
+          </p>
+          <p>
+            The gate is doing real work: without it, the worst target loss is <b>−11.67&nbsp;pp</b>; with it,
+            <b>−3.33&nbsp;pp</b>. The router buys that safety by abstaining. Raising the gate threshold to
+            τ=0.9 removes every observed loss — but it does so by never routing at all, degenerating to fixed
+            PRM. That is an observed trade-off, not a no-regression guarantee.
+          </p>
+        </details>
+      </section>
+
+      <!-- ========================================================= -->
+      <!-- 06 · LIMITS                                               -->
+      <!-- ========================================================= -->
+      <section class="section" id="limits">
+        <p class="section__num">Part 06</p>
+        <h2 class="section__title">Where it holds, and where it breaks</h2>
+
+        <p>
+          A result like this is only as good as the checks that could have killed it. We ran five, and
+          report them in both directions.
+        </p>
+
+        <div class="verdicts">
+          <div class="verdict verdict--held">
+            <p class="verdict__label">Held</p>
+            <h4>A second candidate bank</h4>
+            <p>Redrawing all candidates at seed 48 keeps fusion (+1.95) and PVA-Adapt PRM-only (+1.93)
+              positive with CIs above zero.</p>
+          </div>
+          <div class="verdict verdict--broke">
+            <p class="verdict__label">Weakened</p>
+            <h4>The no-label router</h4>
+            <p>On the same redraw it falls from +1.41 to <b>+0.92&nbsp;pp</b> with a CI crossing zero. We no
+              longer present it as a default.</p>
+          </div>
+          <div class="verdict verdict--held">
+            <p class="verdict__label">Held</p>
+            <h4>Non-Qwen verifiers</h4>
+            <p>Adding Skywork-Reward-V2 and an RLHFlow Llama-3.1 PRM keeps PRM-7B best on average while they
+              become strict local winners on 9 of 34 targets.</p>
+          </div>
+          <div class="verdict verdict--held">
+            <p class="verdict__label">Held</p>
+            <h4>A hotter decoding setting</h4>
+            <p>Regenerating every first-pass bank at T=1.0 preserves the winner class on 19/22 targets;
+              every flip sits on a margin ≤2.0&nbsp;pp.</p>
+          </div>
+          <div class="verdict verdict--broke">
+            <p class="verdict__label">Negative</p>
+            <h4>Transfer to SFT</h4>
+            <p>Better-selected traces did <b>not</b> make better fine-tuning data. The full-7 arbiter's data
+              is significantly worse: <b>−6.19&nbsp;pp</b>.</p>
+          </div>
+          <div class="verdict verdict--held">
+            <p class="verdict__label">Suggestive</p>
+            <h4>Outside math</h4>
+            <p>Five HumanEval/MBPP cells all have non-PRM winners with intervals excluding zero — an
+              existence claim, not code-domain transfer.</p>
+          </div>
+        </div>
+
+        <h3 class="subhead subhead--result">
+          The held-out slice
+          <span class="subhead__tag">AIME 2026 · +3.88 pp</span>
+        </h3>
+
+        <p>
+          In the strict split, the 270 non-AIME-2026 problems supply calibration probes and the 30 AIME 2026
+          problems form a deterministic test set for all 22 targets. <b>PVA-Adapt full</b> retains
+          <b class="u-up">+3.88&nbsp;pp</b> (CI95 [+1.56, +6.15]) and <b>PVA-Calibrate</b>
+          <b class="u-up">+2.45&nbsp;pp</b> ([+0.77, +4.37]) — the selected policies match their within-pool
+          run exactly, while oracle headroom drops from +9.55 to +5.30&nbsp;pp. This is a same-panel leakage
+          check, not new-generator or private-benchmark transfer.
+        </p>
+
+        <h3 class="subhead subhead--result">
+          The seed replay
+          <span class="subhead__tag subhead__tag--v">the router is the casualty</span>
+        </h3>
+
+        <figure class="figure figure--wide">
+          <div class="card card--table">
+            <div class="card__head">
+              <div>
+                <h4 class="card__title">Second candidate-bank check</h4>
+                <p class="card__sub">Mean ∆ pick@1 vs. fixed PRM on the 22 first-pass targets · the first row reports winner counts, not ∆</p>
+              </div>
+            </div>
+            <div class="table-wrap">
+              <table class="dtable">
+                <thead>
+                  <tr>
+                    <th scope="col">Replay statistic</th>
+                    <th scope="col" class="n">Seed 47</th>
+                    <th scope="col" class="n">Seed 48</th>
+                    <th scope="col">Readout</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr><td class="policy">Winner split (PRM/V4/ORM)</td><td class="n">13/8/1</td><td class="n">15/6/1</td><td>more PRM</td></tr>
+                  <tr><td class="policy">Per-target oracle</td><td class="n pos">+1.85</td><td class="n pos">+1.52</td><td>positive</td></tr>
+                  <tr><td class="policy">Gated router</td><td class="n pos">+1.41</td><td class="n">+0.92</td><td class="cls--orm">weaker — CI crosses zero</td></tr>
+                  <tr class="is-lead"><td class="policy">PRM + V4-2B fusion</td><td class="n pos">+2.35</td><td class="n pos">+1.95</td><td>positive</td></tr>
+                  <tr class="is-lead"><td class="policy">PVA-Adapt PRM-only</td><td class="n pos">+2.26</td><td class="n pos">+1.93</td><td>positive</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+          <figcaption>
+            <b>This is the check that reshaped the recommendation.</b> The scored and labelled policies
+            survive a second candidate-bank draw; cold-start routing does not survive it cleanly. The two
+            worst cases also fail differently: the router's worst target is a sub-point regime boundary that
+            changes class between banks, while fusion's worst target is a <i>strong</i>-PRM target where
+            mixing in V4-2B dilutes a clearly better verifier. The labelled arbiter avoids both modes.
+          </figcaption>
+        </figure>
+
+        <h3 class="subhead subhead--result">
+          Verifier lineage
+          <span class="subhead__tag">9 of 34 targets go to a non-Qwen verifier</span>
+        </h3>
+
+        <p>
+          The sharpest objection to the original panel is that all seven verifiers share a Qwen lineage, so
+          the local winners might be tracking a style match rather than a real regime. We scored the frozen
+          candidate banks with two verifiers from a different lineage under their official protocols —
+          <b>Skywork-Reward-V2-Llama-3.1-8B</b> as a sequence classifier and
+          <b>RLHFlow Llama3.1-8B-PRM-Mistral-Data</b> with mean-of-step-rewards — and repeated the scoring on
+          the second candidate bank.
+        </p>
+
+        <ul class="ticklist">
+          <li><b>The global ranking survives.</b> PRM-7B remains the point-estimate best fixed verifier on
+            both banks (43.5% / 43.3% mean pick@1), with Skywork-V2 second (42.7% / 42.6%) and RLHFlow well
+            back (37.6% / 37.3%).</li>
+          <li><b>Local winners still move.</b> The new verifiers are strict local winners on <b>9 of 34</b>
+            targets and tie for the lead on 2 more; the max-over-9 per-target oracle is +2.1&nbsp;pp on the
+            34-target panel, against +1.6&nbsp;pp over the original seven.</li>
+          <li><b>And it replicates.</b> Five of the seven Skywork strict wins recur as strict wins on the
+            second bank, and a sixth becomes a tie — 6/7 non-losses.</li>
+        </ul>
+
+        <div class="note note--warn">
+          <p class="note__label">What this does and does not rule out</p>
+          <p>
+            It rules out the all-Qwen verifier roster as a <i>necessary condition</i> for target-local
+            mismatch. It does not establish verifier-family universality, and finer-grained
+            training-distribution matching remains possible — RLHFlow's single local win lands on the Mistral
+            generator, which is consistent with its Mistral-generated training data.
+          </p>
+        </div>
+
+        <h3 class="subhead subhead--result">
+          Prompt and decoding stress
+          <span class="subhead__tag">flips live on thin margins</span>
+        </h3>
+
+        <p>
+          If the regime flipped every time someone edited a system prompt, the diagnostic would certify
+          nothing. Under two alternative prompts (open chain-of-thought and structured steps), the winner
+          class is preserved on <b>10/12</b> and <b>10/11</b> evaluable second-pass targets, and every
+          observed flip sits on a cell whose original winner margin is ≤1.67&nbsp;pp. Regenerating all 22
+          first-pass banks at <code>T=1.0</code> preserves the winner class on <b>19/22</b> targets
+          (20/22 on the deployment-relevant PRM-vs-non-PRM split) and the exact winner on 18/22; all three
+          flips sit at margins ≤2.0&nbsp;pp, while <b>every one of the 11 cells with a margin ≥3.67&nbsp;pp
+          preserves its class</b>.
+        </p>
+
+        <p>
+          The most informative case runs the other way. For Mistral-Nemo, the frozen diagnostic predicted
+          PRM (p<sub>V4</sub> ≈ 1e−4) while the observed bank-1 winner was V4 by one point — and
+          <i>both</i> alternative templates moved the observed winner to PRM, toward the frozen prediction.
+        </p>
+
+        <h3 class="subhead subhead--result">
+          The negative result
+          <span class="subhead__tag subhead__tag--neg">selection quality ≠ training-data quality</span>
+        </h3>
+
+        <p>
+          Everything above measures selector correctness. A separate and tempting question is whether
+          better-selected traces make better SFT data. We fine-tuned a Qwen3-8B Instruct student on full
+          PVA-Adapt-selected traces (m=75) and evaluated pick@1 on 210 non-floor problems. No variant showed
+          positive transfer, and the full-7 arbiter's data was <b>significantly negative</b>.
+        </p>
+
+        <figure class="figure figure--wide">
+          <div class="card card--table">
+            <div class="card__head">
+              <div>
+                <h4 class="card__title">Selection gain versus SFT utility</h4>
+                <p class="card__sub">Selection rows use full PVA-Adapt at m=75 · SFT rows use a Qwen3-8B Instruct student</p>
+              </div>
+            </div>
+            <div class="table-wrap">
+              <table class="dtable">
+                <thead>
+                  <tr>
+                    <th scope="col">Setting</th>
+                    <th scope="col">Protocol</th>
+                    <th scope="col" class="n">∆ (pp)</th>
+                    <th scope="col" class="n">CI95</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr><td class="policy">22-target panel</td><td>PVA-Adapt full</td><td class="n pos">+2.02</td><td class="n ci">[+0.98, +3.03]</td></tr>
+                  <tr><td class="policy">AIME 2026 held out</td><td>PVA-Adapt full</td><td class="n pos">+3.88</td><td class="n ci">[+1.56, +6.15]</td></tr>
+                  <tr><td class="policy">8B SFT</td><td>PVA-Calibrate</td><td class="n neg">−1.43</td><td class="n ci">[−4.29, +1.43]</td></tr>
+                  <tr><td class="policy">8B SFT</td><td>PVA-Adapt full-7v</td><td class="n neg">−6.19</td><td class="n ci">[−11.90, −0.95]</td></tr>
+                  <tr><td class="policy">8B SFT</td><td>oracle-selected data</td><td class="n neg">−4.76</td><td class="n ci">[−10.48, +0.95]</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+          <figcaption>
+            <b>Choosing the correct answer now is a different objective from choosing data a small student
+            can imitate.</b> The intervals are wide, so this is an underpowered non-positive result in one
+            setup rather than evidence that selection can never help SFT — but it is a boundary worth
+            marking, and it cost us the tidier story.
+          </figcaption>
+        </figure>
+
+        <details class="aside">
+          <summary>The out-of-domain code pilot, in full</summary>
+          <p>
+            Five (target, benchmark) cells from HumanEval and MBPP, reranked by four code-trained outcome
+            verifiers plus fixed PRM-7B. In all five the winner is non-PRM and survives Holm/BH correction
+            <i>within this pilot</i>, with margins from +8.95 to +21.95&nbsp;pp — far larger than anything on
+            the math panel. Qwen3.5-9B even changes winner between HumanEval and MBPP.
+          </p>
+          <p>
+            A four-target HumanEval+ follow-up is inconclusive. Five cells do not establish code-domain
+            transfer; the pilot shows only that target-local mismatch is <b>not math-exclusive</b>.
+          </p>
+        </details>
+      </section>
+
+      <!-- ========================================================= -->
+      <!-- 07 · DEPLOYMENT                                           -->
+      <!-- ========================================================= -->
+      <section class="section" id="deploy">
+        <p class="section__num">Part 07</p>
+        <h2 class="section__title">What to actually deploy</h2>
+
+        <p>
+          The paper's recommendation is deliberately conservative: <b>keep the strong PRM default</b>, and
+          spend extra scoring or labels only on the targets the diagnostic flags. The table below is the
+          decision procedure, with each row's honest downside attached — gains are reported on both candidate
+          banks, because a policy that only works on one seed is not a policy.
+        </p>
+
+        <figure class="figure figure--wide">
+          <div class="card card--table">
+            <div class="card__head">
+              <div>
+                <h4 class="card__title">Deployment guide</h4>
+                <p class="card__sub">Gains vs. fixed PRM-7B on candidate bank 1 / bank 2 (pp), with observed worst-case target</p>
+              </div>
+            </div>
+            <div class="table-wrap">
+              <table class="dtable">
+                <thead>
+                  <tr>
+                    <th scope="col">If your deployment condition is…</th>
+                    <th scope="col">Use</th>
+                    <th scope="col" class="n">∆ b1 / b2</th>
+                    <th scope="col">Honest risk statement</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr class="is-ref">
+                    <td>Strict risk intolerance; cannot validate on traffic, or a no-switch policy is required</td>
+                    <td class="policy">Fixed PRM-7B</td>
+                    <td class="n">0.00 / 0.00</td>
+                    <td>The only option here that introduces no adaptive switch at all.</td>
+                  </tr>
+                  <tr>
+                    <td>No labels, no extra verifier scoring; accepts monitored seed risk</td>
+                    <td class="policy">Gated router <span class="ci">(needs B=300 unlabeled probes)</span></td>
+                    <td class="n"><span class="pos">+1.41</span> / +0.92</td>
+                    <td>Seed-sensitive; observed worst −3.33 / −5.33. Not a no-regression guarantee.</td>
+                  </tr>
+                  <tr>
+                    <td>No labels, 1× verifier cost, prioritise a small observed downside</td>
+                    <td class="policy">Cluster + PRM top-3</td>
+                    <td class="n"><span class="pos">+0.89</span> / <span class="pos">+1.03</span></td>
+                    <td>Smallest observed worst case of any adaptive row: −1.33 / −1.00.</td>
+                  </tr>
+                  <tr class="is-lead">
+                    <td>No labels, ~1.3× scoring, prioritise robust mean gain</td>
+                    <td class="policy">PRM + V4-2B fusion</td>
+                    <td class="n"><span class="pos">+2.35</span> / <span class="pos">+1.95</span></td>
+                    <td>CI above zero on both banks; observed worst −3.33 / −4.00, on strong-PRM targets where mixing dilutes.</td>
+                  </tr>
+                  <tr class="is-lead">
+                    <td>m=75 labels available; want adaptive safety at 1× test cost</td>
+                    <td class="policy">PVA-Adapt PRM-only</td>
+                    <td class="n"><span class="pos">+2.26</span> / <span class="pos">+1.93</span></td>
+                    <td>CI above zero on both banks; the safest adaptive option evaluated — worst −1.87 / −2.12.</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+          <figcaption>
+            <b>Staged rollout.</b> Start at fixed PRM. Let the label-free diagnostic flag candidate targets.
+            Validate any switch on labelled probes before it carries traffic. Keep a rollback path. Nothing
+            in this table is a no-regression guarantee, and every row's worst case is an observed value on
+            this panel rather than a bound.
+          </figcaption>
+        </figure>
+
+        <div class="note note--limit">
+          <p class="note__label">The gap we did not close</p>
+          <p>
+            Against the +9.45&nbsp;pp hindsight per-problem reference, the router recovers about 15% and
+            fusion and PVA-Adapt about 24–25%. The residual — roughly seven points — is the open problem, and
+            closing it needs population-level evidence: more candidate-bank seeds, more generator families,
+            and independent verifier lineages.
+          </p>
+        </div>
+      </section>
+
+      <!-- ========================================================= -->
+      <!-- 08 · TAKEAWAYS                                            -->
+      <!-- ========================================================= -->
+      <section class="section" id="takeaways">
+        <p class="section__num">Part 08</p>
+        <h2 class="section__title">Takeaways</h2>
+
+        <ul class="ticklist ticklist--takeaways">
+          <li>Verifier choice in Best-of-K is a <b>target-local allocation problem</b>, not a fixed
+            configuration. The strongest average verifier is not the best verifier for every generator you
+            serve, and the local winners split across process, outcome, and scalar reward models.</li>
+          <li>You can see the regime <b>before you pay for it</b>. Four label-free statistics of the
+            candidate texts predict the coarse PRM/outcome regime at 19/21 and 27/32 under target
+            leave-one-out — while a metadata-only router keyed on model size and training tags does worse
+            than nothing.</li>
+          <li>The deployable answer is a <b>menu, not a replacement</b>. Score fusion and a small-label
+            arbiter buy roughly two points over the fixed default on two independent candidate banks; the
+            no-label router buys less and is seed-sensitive.</li>
+          <li>The boundaries are as informative as the gains: gains are modest, the router carries a
+            −3.33&nbsp;pp worst target, the evidence is conditioned on one decoding setup and one verifier
+            lineage per class, and better-selected traces produced <b>no detectable SFT utility</b>.</li>
+        </ul>
+
+        <p class="closing">
+          The useful reframing is small but load-bearing: stop asking which verifier is best, and start
+          asking which verifier is best <i>for the distribution you are about to serve</i> — then decide,
+          honestly, whether the two points are worth the switch.
+        </p>
+      </section>
+
+      <!-- ========================================================= -->
+      <!-- FOOTER / citation                                         -->
+      <!-- ========================================================= -->
+      <footer class="footer" id="cite">
+        <h3>Cite this work</h3>
+        <div class="bibtex">
+          <button class="bibtex__copy" id="copy-bib" title="Copy BibTeX">Copy</button>
+          <pre id="bibtex-block">@inproceedings{li2026targetlocal,
+  title     = {Target-Local Verifier Choice in Best-of-K Reasoning Selection},
+  author    = {Li, Xin and Jiang, Hao and Lin, Weisi},
+  booktitle = {Findings of the Association for Computational Linguistics: EMNLP 2026},
+  year      = {2026}
+}</pre>
+        </div>
+
+        <p class="footer__meta">
+          Accepted to <b>Findings of EMNLP 2026</b>, Budapest.
+          Correspondence: <a href="mailto:xin019@e.ntu.edu.sg">xin019@e.ntu.edu.sg</a> ·
+          <a href="https://lixin.ai/" target="_blank" rel="noopener">lixin.ai</a>.
+          Numbers on this page follow the camera-ready revision; the paper, code, and score matrices will be
+          linked here once released.
+        </p>
+      </footer>
+
+    </main>
+  </div>
+
+  <script src="script.js?v=1"></script>
+</body>
+</html>
