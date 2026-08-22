@@ -1,8 +1,9 @@
 # Data
 
-Released artifacts: score matrices, policy tables, per-target feature tables.
+Not yet released. When they land, this directory will hold the released score
+matrices, policy tables, and per-target feature tables.
 
-## Size budget — read before adding files
+## Planned contents and size budget — read before adding files
 
 This repository is published as a GitHub Pages site, and **a Pages site is capped
 at 1 GB**. Every file here counts toward that cap, and every file is also directly

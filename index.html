@@ -11,14 +11,23 @@
   <meta property="og:title" content="Target-Local Verifier Choice in Best-of-K Reasoning Selection" />
   <meta property="og:description" content="The best verifier is not a property of your verifier pool. It is a property of the generator you are serving." />
   <meta property="og:url" content="https://lixin.ai/TLVC/" />
+  <meta property="og:site_name" content="Xin Li" />
+  <meta property="og:image" content="https://lixin.ai/TLVC/share.png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="Target-Local Verifier Choice in Best-of-K Reasoning Selection — the best fixed verifier is not the best verifier for every generator." />
   <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:image" content="https://lixin.ai/TLVC/share.png" />
 
   <link rel="canonical" href="https://lixin.ai/TLVC/" />
+
+  <!-- The brand mark doubles as the favicon, inline so it costs no extra request. -->
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='3' y='5' width='26' height='22' rx='4' fill='%23eaf1fb' stroke='%2323539e' stroke-width='1.6'/%3E%3Cpath d='M8 22 C 13 22, 14 10, 24 10' fill='none' stroke='%2323539e' stroke-width='2.4' stroke-linecap='round'/%3E%3Cpath d='M8 22 C 13 22, 15 20, 24 20' fill='none' stroke='%23bd5f16' stroke-width='2.4' stroke-linecap='round'/%3E%3C/svg%3E" />
 
   <!-- Fonts: Source Serif 4 (display + body), Inter (UI, captions, figures), IBM Plex Mono (code) -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,500;0,8..60,600;0,8..60,700;1,8..60,400&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,opsz,wght@0,24,400;0,24,600;1,24,400&family=Inter:wght@400..700&family=IBM+Plex+Mono:wght@400&display=swap" rel="stylesheet" />
 
   <link rel="stylesheet" href="style.css?v=1" />
 
@@ -51,7 +60,7 @@
         </span>
         <span class="brand-text">Target&#8209;Local&nbsp;Verifier&nbsp;Choice</span>
       </a>
-      <nav class="topbar__nav">
+      <nav class="topbar__nav" aria-label="Page">
         <a href="#mismatch" class="topbar__link">Finding</a>
         <a href="#policies" class="topbar__link">Policies</a>
         <a href="#deploy" class="topbar__link">Deployment</a>
@@ -72,7 +81,7 @@
     <!-- ---------- Table of Contents (sticky sidebar) ---------- -->
     <aside class="toc" id="toc" aria-label="Table of contents">
       <p class="toc__title">Contents</p>
-      <nav class="toc__nav">
+      <nav class="toc__nav" aria-label="Sections">
         <a href="#reuse"      class="toc__item">The reuse assumption</a>
         <a href="#panel"      class="toc__item">The panel</a>
         <a href="#mismatch"   class="toc__item">Target-local mismatch</a>
@@ -107,7 +116,7 @@
           <span class="u-p">label-free statistics of the candidate texts</span>, before any verifier is run.
         </p>
 
-        <div class="hero__links" aria-label="Resources">
+        <div class="hero__links" role="group" aria-label="Resources">
           <!-- TODO(author): replace the three placeholder hrefs once the artifacts are uploaded. -->
           <a class="pill" href="./paper.pdf" target="_blank" rel="noopener">
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
@@ -135,7 +144,7 @@
           <div class="card">
             <div class="card__head">
               <div>
-                <h4 class="card__title">Three reference points on the 22-generator policy panel</h4>
+                <p class="card__title">Three reference points on the 22-generator policy panel</p>
                 <p class="card__sub">Mean top-1 pick@1 over 300 held-out math problems · K=64 · seed 47</p>
               </div>
             </div>
@@ -176,7 +185,7 @@
             Three budgeted policies beat the fixed default on the 22-target panel:
             score fusion <b class="u-up">+2.35&nbsp;pp</b>, a labelled PRM-only arbiter
             (<b>PVA-Adapt</b>) <b class="u-up">+2.26&nbsp;pp</b> at unchanged online cost, and a no-label
-            gated router <b class="u-up">+1.41&nbsp;pp</b>. On a held-out AIME 2026 slice, PVA-Adapt gains
+            gated router <b class="u-up">+1.41&nbsp;pp</b>. On a held-out AIME 2026 slice, PVA-Adapt full gains
             <b class="u-up">+3.88&nbsp;pp</b>.
           </li>
           <li>
@@ -350,14 +359,14 @@
           <div class="card">
             <div class="card__head">
               <div>
-                <h4 class="card__title">Where fixed PRM is not the local winner</h4>
+                <p class="card__title">Where fixed PRM is not the local winner</p>
                 <p class="card__sub">Best local verifier's gain over fixed PRM-7B, 22-target first-pass panel (pp)</p>
               </div>
             </div>
-            <div class="legend" aria-hidden="true">
-              <span class="legend__item"><span class="legend__swatch legend__swatch--prm"></span>PRM local winner</span>
+            <div class="legend">
               <span class="legend__item"><span class="legend__swatch legend__swatch--v4"></span>V4 local winner</span>
               <span class="legend__item"><span class="legend__swatch legend__swatch--orm"></span>ORM boundary winner</span>
+              <span class="legend__item"><span class="legend__swatch legend__swatch--dim"></span>fixed PRM already the local winner (13 targets)</span>
             </div>
             <div class="chart" id="chart-winners"></div>
           </div>
@@ -379,7 +388,8 @@
 
         <p>
           The obvious hypothesis is that bigger, better generators simply outgrow the PRM. Three family-scale
-          views inside the panel move in <i>three different directions</i>, which rules that out:
+          views — two inside the panel, one on auxiliary Phi stress banks — move in
+          <i>three different directions</i>, which rules that out:
         </p>
 
         <ul class="ticklist">
@@ -389,7 +399,7 @@
             both surviving the direct winner-vs-PRM Holm comparison.</li>
           <li><b>Qwen3 (0.6B → 32B)</b> moves the <i>opposite</i> way: V4-class from 1.7B to 4B, a crossover
             near 8B, and PRM at 32B by <span class="u-up">+8.33&nbsp;pp</span> (p=0.0015).</li>
-          <li><b>Phi (3-mini → 3-medium → 4)</b> never crosses over at all: all three stay
+          <li><b>Phi (3-mini → 3-medium → 4</b>, auxiliary stress banks<b>)</b> never crosses over at all: all three stay
             <span class="u-p">PRM</span>-class with p&lt;0.05, but the margin shrinks steadily from
             +13.67&nbsp;pp to +5.33&nbsp;pp.</li>
         </ul>
@@ -420,11 +430,11 @@
           <div class="card">
             <div class="card__head">
               <div>
-                <h4 class="card__title">Two families walking opposite ways through feature space</h4>
+                <p class="card__title">Two families walking opposite ways through feature space</p>
                 <p class="card__sub">Answer-cluster entropy vs. candidate length · point colour is the observed local regime</p>
               </div>
             </div>
-            <div class="legend" aria-hidden="true">
+            <div class="legend">
               <span class="legend__item"><span class="legend__swatch legend__swatch--prm"></span>PRM regime</span>
               <span class="legend__item"><span class="legend__swatch legend__swatch--v4"></span>V4 regime</span>
               <span class="legend__item"><span class="legend__swatch legend__swatch--orm"></span>ORM boundary</span>
@@ -448,12 +458,12 @@
           <div class="card card--table">
             <div class="card__head">
               <div>
-                <h4 class="card__title">Per-target candidate statistics along the two scale sweeps</h4>
+                <p class="card__title">Per-target candidate statistics along the two scale sweeps</p>
                 <p class="card__sub">Target averages over the K=64 bank · seed 47</p>
               </div>
             </div>
-            <div class="table-wrap">
-              <table class="dtable">
+            <div class="table-wrap" tabindex="0" role="region" aria-label="Three reference points on the 22-generator policy panel (scrollable)">
+              <table class="dtable"><caption class="sr-only">Three reference points on the 22-generator policy panel</caption>
                 <thead>
                   <tr>
                     <th scope="col">Target</th>
@@ -464,14 +474,14 @@
                   </tr>
                 </thead>
                 <tbody>
-                  <tr><td>Qwen3.5-0.8B-Base</td><td class="n">47</td><td class="n">~4.0k</td><td class="n">1.54</td><td class="cls cls--prm">PRM</td></tr>
-                  <tr><td>Qwen3.5-2B-Base</td><td class="n">49</td><td class="n">~4.3k</td><td class="n">0.84</td><td class="cls cls--orm">ORM (boundary)</td></tr>
-                  <tr><td>Qwen3.5-4B-Base</td><td class="n">53</td><td class="n">~5.7k</td><td class="n">0.20</td><td class="cls cls--v4">V4</td></tr>
-                  <tr><td>Qwen3.5-9B-Base</td><td class="n">55</td><td class="n">~6.0k</td><td class="n">0.27</td><td class="cls cls--v4">V4</td></tr>
-                  <tr><td>Qwen3-0.6B</td><td class="n">47</td><td class="n">~8.2k</td><td class="n">0.67</td><td class="cls cls--v4">V4</td></tr>
-                  <tr><td>Qwen3-4B</td><td class="n">51</td><td class="n">~7.7k</td><td class="n">0.10</td><td class="cls cls--v4">V4</td></tr>
-                  <tr><td>Qwen3-8B</td><td class="n">85</td><td class="n">~2.2k</td><td class="n">0.98</td><td class="cls cls--prm">PRM</td></tr>
-                  <tr><td>Qwen3-32B</td><td class="n">97</td><td class="n">~1.1k</td><td class="n">1.22</td><td class="cls cls--prm">PRM</td></tr>
+                  <tr><th scope="row">Qwen3.5-0.8B-Base</th><td class="n">47</td><td class="n">~4.0k</td><td class="n">1.54</td><td class="cls cls--prm">PRM</td></tr>
+                  <tr><th scope="row">Qwen3.5-2B-Base</th><td class="n">49</td><td class="n">~4.3k</td><td class="n">0.84</td><td class="cls cls--orm">ORM (boundary)</td></tr>
+                  <tr><th scope="row">Qwen3.5-4B-Base</th><td class="n">53</td><td class="n">~5.7k</td><td class="n">0.20</td><td class="cls cls--v4">V4</td></tr>
+                  <tr><th scope="row">Qwen3.5-9B-Base</th><td class="n">55</td><td class="n">~6.0k</td><td class="n">0.27</td><td class="cls cls--v4">V4</td></tr>
+                  <tr><th scope="row">Qwen3-0.6B</th><td class="n">47</td><td class="n">~8.2k</td><td class="n">0.67</td><td class="cls cls--v4">V4</td></tr>
+                  <tr><th scope="row">Qwen3-4B</th><td class="n">51</td><td class="n">~7.7k</td><td class="n">0.10</td><td class="cls cls--v4">V4</td></tr>
+                  <tr><th scope="row">Qwen3-8B</th><td class="n">85</td><td class="n">~2.2k</td><td class="n">0.98</td><td class="cls cls--prm">PRM</td></tr>
+                  <tr><th scope="row">Qwen3-32B</th><td class="n">97</td><td class="n">~1.1k</td><td class="n">1.22</td><td class="cls cls--prm">PRM</td></tr>
                 </tbody>
               </table>
             </div>
@@ -492,8 +502,8 @@
           An L2-regularised classifier on those four features, evaluated under <b>target leave-one-out</b>,
           recovers the point-estimate PRM/V4 regime on <b>19 of 21</b> first-pass routable targets
           (90.5%, Wilson CI95 [71.1, 97.3]%) and <b>27 of 32</b> on the combined panel. A permutation null on
-          the first-pass panel gives <b>p=0.0003</b>; the combined-panel V4 prior is 12/32 = 37.5%, so the
-          combined number is well above base rate. Adding the second-pass targets costs roughly nine points
+          the first-pass panel gives <b>p=0.0003</b>; the combined-panel V4 prior is 11/32 = 34.4%, so the
+          combined number is well above base rate. Adding the second-pass targets costs roughly six points
           of accuracy — the honest cost of extrapolating a fitted diagnostic to generators it never saw.
         </p>
 
@@ -567,13 +577,15 @@
           <div class="card">
             <div class="card__head">
               <div>
-                <h4 class="card__title">Every policy against the fixed-PRM default</h4>
+                <p class="card__title">Every policy against the fixed-PRM default</p>
                 <p class="card__sub">Mean ∆ pick@1 with bootstrap CI95 over the 22 first-pass targets (pp) · seed 47</p>
               </div>
             </div>
-            <div class="legend" aria-hidden="true">
-              <span class="legend__item"><span class="legend__swatch legend__swatch--ci"></span>bootstrap CI95 over targets</span>
-              <span class="legend__item"><span class="legend__swatch legend__swatch--prm"></span>mean ∆</span>
+            <div class="legend">
+              <span class="legend__item"><span class="legend__dash legend__dash--ci"></span>bootstrap CI95 over targets</span>
+              <span class="legend__item"><span class="legend__swatch legend__swatch--dot legend__swatch--prm"></span>mean ∆, positive</span>
+              <span class="legend__item"><span class="legend__swatch legend__swatch--dot legend__swatch--neg"></span>mean ∆, negative</span>
+              <span class="legend__item"><span class="legend__dash legend__dash--ref"></span>per-target oracle (+1.85)</span>
             </div>
             <div class="chart" id="chart-forest"></div>
           </div>
@@ -590,12 +602,12 @@
           <div class="card card--table">
             <div class="card__head">
               <div>
-                <h4 class="card__title">Budgeted policy results</h4>
+                <p class="card__title">Budgeted policy results</p>
                 <p class="card__sub">22 first-pass targets · ∆ and worst-case ∆ pick@1 vs. fixed PRM, in percentage points</p>
               </div>
             </div>
-            <div class="table-wrap">
-              <table class="dtable">
+            <div class="table-wrap" tabindex="0" role="region" aria-label="Every policy against the fixed-PRM default (scrollable)">
+              <table class="dtable"><caption class="sr-only">Every policy against the fixed-PRM default</caption>
                 <thead>
                   <tr>
                     <th scope="col">Policy</th>
@@ -608,45 +620,45 @@
                   </tr>
                 </thead>
                 <tbody>
-                  <tr class="grouprow"><td colspan="7">No labels · one verifier or cheap selection</td></tr>
+                  <tr class="grouprow"><th colspan="7" scope="colgroup">No labels · one verifier or cheap selection</th></tr>
                   <tr class="is-ref">
-                    <td class="policy">fixed PRM</td><td>PRM scores</td><td class="n">0</td><td class="n">1×</td>
+                    <th scope="row" class="policy">fixed PRM</th><td>PRM scores</td><td class="n">0</td><td class="n">1×</td>
                     <td class="n">0.00</td><td class="n">0.00</td><td class="n wtl">—</td>
                   </tr>
                   <tr>
-                    <td class="policy">SC vote</td><td>answers</td><td class="n">0</td><td class="n">cheap</td>
+                    <th scope="row" class="policy">SC vote</th><td>answers</td><td class="n">0</td><td class="n">cheap</td>
                     <td class="n"><span class="neg">−1.98</span> <span class="ci">[−4.36, +0.27]</span></td>
                     <td class="n neg">−14.67</td><td class="n wtl">9/0/13</td>
                   </tr>
                   <tr>
-                    <td class="policy">cluster + PRM top-3</td><td>answers + PRM</td><td class="n">0</td><td class="n">1×</td>
+                    <th scope="row" class="policy">cluster + PRM top-3</th><td>answers + PRM</td><td class="n">0</td><td class="n">1×</td>
                     <td class="n"><span class="pos">+0.89</span> <span class="ci">[+0.27, +1.56]</span></td>
                     <td class="n neg">−1.33</td><td class="n wtl">12/2/8</td>
                   </tr>
                   <tr>
-                    <td class="policy">gated router</td><td>candidate text</td><td class="n">0</td><td class="n">≤1×</td>
+                    <th scope="row" class="policy">gated router</th><td>candidate text</td><td class="n">0</td><td class="n">≤1×</td>
                     <td class="n"><span class="pos">+1.41</span> <span class="ci">[+0.21, +2.76]</span></td>
                     <td class="n neg">−3.33</td><td class="n wtl">7/12/2</td>
                   </tr>
-                  <tr class="grouprow"><td colspan="7">No labels · extra test-time scoring</td></tr>
+                  <tr class="grouprow"><th colspan="7" scope="colgroup">No labels · extra test-time scoring</th></tr>
                   <tr class="is-lead">
-                    <td class="policy">PRM + V4-2B fusion</td><td>PRM + V4 scores</td><td class="n">0</td><td class="n">1.3×</td>
+                    <th scope="row" class="policy">PRM + V4-2B fusion</th><td>PRM + V4 scores</td><td class="n">0</td><td class="n">1.3×</td>
                     <td class="n"><span class="pos">+2.35</span> <span class="ci">[+1.09, +3.53]</span></td>
                     <td class="n neg">−3.33</td><td class="n wtl">16/0/6</td>
                   </tr>
-                  <tr class="grouprow"><td colspan="7">75 labelled probes · offline calibration</td></tr>
+                  <tr class="grouprow"><th colspan="7" scope="colgroup">75 labelled probes · offline calibration</th></tr>
                   <tr>
-                    <td class="policy">PVA-Calibrate</td><td>labels + PRM</td><td class="n">75</td><td class="n">1×</td>
+                    <th scope="row" class="policy">PVA-Calibrate</th><td>labels + PRM</td><td class="n">75</td><td class="n">1×</td>
                     <td class="n"><span class="pos">+1.12</span> <span class="ci">[+0.14, +2.31]</span></td>
                     <td class="n neg">−1.31</td><td class="n wtl">7/8/7</td>
                   </tr>
                   <tr class="is-lead">
-                    <td class="policy">PVA-Adapt PRM-only</td><td>labels + PRM</td><td class="n">75K</td><td class="n">1×</td>
+                    <th scope="row" class="policy">PVA-Adapt PRM-only</th><td>labels + PRM</td><td class="n">75K</td><td class="n">1×</td>
                     <td class="n"><span class="pos">+2.26</span> <span class="ci">[+1.11, +3.42]</span></td>
                     <td class="n neg">−1.87</td><td class="n wtl">15/0/7</td>
                   </tr>
                   <tr>
-                    <td class="policy">PVA-Adapt full-7</td><td>labels + 7 scores</td><td class="n">75K</td><td class="n">5.4×</td>
+                    <th scope="row" class="policy">PVA-Adapt full-7</th><td>labels + 7 scores</td><td class="n">75K</td><td class="n">5.4×</td>
                     <td class="n"><span class="pos">+2.02</span> <span class="ci">[+0.95, +3.05]</span></td>
                     <td class="n neg">−2.39</td><td class="n wtl">17/0/5</td>
                   </tr>
@@ -682,7 +694,7 @@
           <div class="card">
             <div class="card__head">
               <div>
-                <h4 class="card__title">Label-budget curve</h4>
+                <p class="card__title">Label-budget curve</p>
                 <p class="card__sub">∆ pick@1 vs. fixed PRM · 22-target seed-47 panel · 50 calibration resamples, paired-bootstrap CI95</p>
               </div>
             </div>
@@ -729,37 +741,37 @@
         <div class="verdicts">
           <div class="verdict verdict--held">
             <p class="verdict__label">Held</p>
-            <h4>A second candidate bank</h4>
+            <h3>A second candidate bank</h3>
             <p>Redrawing all candidates at seed 48 keeps fusion (+1.95) and PVA-Adapt PRM-only (+1.93)
               positive with CIs above zero.</p>
           </div>
           <div class="verdict verdict--broke">
             <p class="verdict__label">Weakened</p>
-            <h4>The no-label router</h4>
+            <h3>The no-label router</h3>
             <p>On the same redraw it falls from +1.41 to <b>+0.92&nbsp;pp</b> with a CI crossing zero. We no
               longer present it as a default.</p>
           </div>
           <div class="verdict verdict--held">
             <p class="verdict__label">Held</p>
-            <h4>Non-Qwen verifiers</h4>
+            <h3>Non-Qwen verifiers</h3>
             <p>Adding Skywork-Reward-V2 and an RLHFlow Llama-3.1 PRM keeps PRM-7B best on average while they
               become strict local winners on 9 of 34 targets.</p>
           </div>
           <div class="verdict verdict--held">
             <p class="verdict__label">Held</p>
-            <h4>A hotter decoding setting</h4>
+            <h3>A hotter decoding setting</h3>
             <p>Regenerating every first-pass bank at T=1.0 preserves the winner class on 19/22 targets;
               every flip sits on a margin ≤2.0&nbsp;pp.</p>
           </div>
           <div class="verdict verdict--broke">
             <p class="verdict__label">Negative</p>
-            <h4>Transfer to SFT</h4>
+            <h3>Transfer to SFT</h3>
             <p>Better-selected traces did <b>not</b> make better fine-tuning data. The full-7 arbiter's data
               is significantly worse: <b>−6.19&nbsp;pp</b>.</p>
           </div>
           <div class="verdict verdict--held">
             <p class="verdict__label">Suggestive</p>
-            <h4>Outside math</h4>
+            <h3>Outside math</h3>
             <p>Five HumanEval/MBPP cells all have non-PRM winners with intervals excluding zero — an
               existence claim, not code-domain transfer.</p>
           </div>
@@ -788,12 +800,12 @@
           <div class="card card--table">
             <div class="card__head">
               <div>
-                <h4 class="card__title">Second candidate-bank check</h4>
+                <p class="card__title">Second candidate-bank check</p>
                 <p class="card__sub">Mean ∆ pick@1 vs. fixed PRM on the 22 first-pass targets · the first row reports winner counts, not ∆</p>
               </div>
             </div>
-            <div class="table-wrap">
-              <table class="dtable">
+            <div class="table-wrap" tabindex="0" role="region" aria-label="Label-budget curve (scrollable)">
+              <table class="dtable"><caption class="sr-only">Label-budget curve</caption>
                 <thead>
                   <tr>
                     <th scope="col">Replay statistic</th>
@@ -803,11 +815,11 @@
                   </tr>
                 </thead>
                 <tbody>
-                  <tr><td class="policy">Winner split (PRM/V4/ORM)</td><td class="n">13/8/1</td><td class="n">15/6/1</td><td>more PRM</td></tr>
-                  <tr><td class="policy">Per-target oracle</td><td class="n pos">+1.85</td><td class="n pos">+1.52</td><td>positive</td></tr>
-                  <tr><td class="policy">Gated router</td><td class="n pos">+1.41</td><td class="n">+0.92</td><td class="cls--orm">weaker — CI crosses zero</td></tr>
-                  <tr class="is-lead"><td class="policy">PRM + V4-2B fusion</td><td class="n pos">+2.35</td><td class="n pos">+1.95</td><td>positive</td></tr>
-                  <tr class="is-lead"><td class="policy">PVA-Adapt PRM-only</td><td class="n pos">+2.26</td><td class="n pos">+1.93</td><td>positive</td></tr>
+                  <tr><th scope="row" class="policy">Winner split (PRM/V4/ORM)</th><td class="n">13/8/1</td><td class="n">15/6/1</td><td>more PRM</td></tr>
+                  <tr><th scope="row" class="policy">Per-target oracle</th><td class="n pos">+1.85</td><td class="n pos">+1.52</td><td>positive</td></tr>
+                  <tr><th scope="row" class="policy">Gated router</th><td class="n pos">+1.41</td><td class="n">+0.92</td><td class="cls--orm">weaker — CI crosses zero</td></tr>
+                  <tr class="is-lead"><th scope="row" class="policy">PRM + V4-2B fusion</th><td class="n pos">+2.35</td><td class="n pos">+1.95</td><td>positive</td></tr>
+                  <tr class="is-lead"><th scope="row" class="policy">PVA-Adapt PRM-only</th><td class="n pos">+2.26</td><td class="n pos">+1.93</td><td>positive</td></tr>
                 </tbody>
               </table>
             </div>
@@ -842,8 +854,9 @@
           <li><b>Local winners still move.</b> The new verifiers are strict local winners on <b>9 of 34</b>
             targets and tie for the lead on 2 more; the max-over-9 per-target oracle is +2.1&nbsp;pp on the
             34-target panel, against +1.6&nbsp;pp over the original seven.</li>
-          <li><b>And it replicates.</b> Five of the seven Skywork strict wins recur as strict wins on the
-            second bank, and a sixth becomes a tie — 6/7 non-losses.</li>
+          <li><b>And it replicates.</b> Five of the Skywork strict wins recur as strict wins on the second
+            bank and a sixth becomes a tie, so six of them are non-losses; the single reversion was a
+            1.66&nbsp;pp-margin cell.</li>
         </ul>
 
         <div class="note note--warn">
@@ -894,12 +907,12 @@
           <div class="card card--table">
             <div class="card__head">
               <div>
-                <h4 class="card__title">Selection gain versus SFT utility</h4>
+                <p class="card__title">Selection gain versus SFT utility</p>
                 <p class="card__sub">Selection rows use full PVA-Adapt at m=75 · SFT rows use a Qwen3-8B Instruct student</p>
               </div>
             </div>
-            <div class="table-wrap">
-              <table class="dtable">
+            <div class="table-wrap" tabindex="0" role="region" aria-label="Selection gain versus SFT utility (scrollable)">
+              <table class="dtable"><caption class="sr-only">Selection gain versus SFT utility</caption>
                 <thead>
                   <tr>
                     <th scope="col">Setting</th>
@@ -909,11 +922,11 @@
                   </tr>
                 </thead>
                 <tbody>
-                  <tr><td class="policy">22-target panel</td><td>PVA-Adapt full</td><td class="n pos">+2.02</td><td class="n ci">[+0.98, +3.03]</td></tr>
-                  <tr><td class="policy">AIME 2026 held out</td><td>PVA-Adapt full</td><td class="n pos">+3.88</td><td class="n ci">[+1.56, +6.15]</td></tr>
-                  <tr><td class="policy">8B SFT</td><td>PVA-Calibrate</td><td class="n neg">−1.43</td><td class="n ci">[−4.29, +1.43]</td></tr>
-                  <tr><td class="policy">8B SFT</td><td>PVA-Adapt full-7v</td><td class="n neg">−6.19</td><td class="n ci">[−11.90, −0.95]</td></tr>
-                  <tr><td class="policy">8B SFT</td><td>oracle-selected data</td><td class="n neg">−4.76</td><td class="n ci">[−10.48, +0.95]</td></tr>
+                  <tr><th scope="row" class="policy">22-target panel</th><td>PVA-Adapt full</td><td class="n pos">+2.02</td><td class="n ci">[+0.98, +3.03]</td></tr>
+                  <tr><th scope="row" class="policy">AIME 2026 held out</th><td>PVA-Adapt full</td><td class="n pos">+3.88</td><td class="n ci">[+1.56, +6.15]</td></tr>
+                  <tr><th scope="row" class="policy">8B SFT</th><td>PVA-Calibrate</td><td class="n neg">−1.43</td><td class="n ci">[−4.29, +1.43]</td></tr>
+                  <tr><th scope="row" class="policy">8B SFT</th><td>PVA-Adapt full-7v</td><td class="n neg">−6.19</td><td class="n ci">[−11.90, −0.95]</td></tr>
+                  <tr><th scope="row" class="policy">8B SFT</th><td>oracle-selected data</td><td class="n neg">−4.76</td><td class="n ci">[−10.48, +0.95]</td></tr>
                 </tbody>
               </table>
             </div>
@@ -931,7 +944,7 @@
           <p>
             Five (target, benchmark) cells from HumanEval and MBPP, reranked by four code-trained outcome
             verifiers plus fixed PRM-7B. In all five the winner is non-PRM and survives Holm/BH correction
-            <i>within this pilot</i>, with margins from +8.95 to +21.95&nbsp;pp — far larger than anything on
+            <i>within this pilot</i>, with margins from +8.54 to +21.95&nbsp;pp — far larger than anything on
             the math panel. Qwen3.5-9B even changes winner between HumanEval and MBPP.
           </p>
           <p>
@@ -959,12 +972,12 @@
           <div class="card card--table">
             <div class="card__head">
               <div>
-                <h4 class="card__title">Deployment guide</h4>
+                <p class="card__title">Deployment guide</p>
                 <p class="card__sub">Gains vs. fixed PRM-7B on candidate bank 1 / bank 2 (pp), with observed worst-case target</p>
               </div>
             </div>
-            <div class="table-wrap">
-              <table class="dtable">
+            <div class="table-wrap" tabindex="0" role="region" aria-label="Deployment guide (scrollable)">
+              <table class="dtable"><caption class="sr-only">Deployment guide</caption>
                 <thead>
                   <tr>
                     <th scope="col">If your deployment condition is…</th>
@@ -976,31 +989,31 @@
                 <tbody>
                   <tr class="is-ref">
                     <td>Strict risk intolerance; cannot validate on traffic, or a no-switch policy is required</td>
-                    <td class="policy">Fixed PRM-7B</td>
+                    <th scope="row" class="policy">Fixed PRM-7B</th>
                     <td class="n">0.00 / 0.00</td>
                     <td>The only option here that introduces no adaptive switch at all.</td>
                   </tr>
                   <tr>
                     <td>No labels, no extra verifier scoring; accepts monitored seed risk</td>
-                    <td class="policy">Gated router <span class="ci">(needs B=300 unlabeled probes)</span></td>
+                    <th scope="row" class="policy">Gated router <span class="ci">(needs B=300 unlabeled probes)</span></th>
                     <td class="n"><span class="pos">+1.41</span> / +0.92</td>
                     <td>Seed-sensitive; observed worst −3.33 / −5.33. Not a no-regression guarantee.</td>
                   </tr>
                   <tr>
                     <td>No labels, 1× verifier cost, prioritise a small observed downside</td>
-                    <td class="policy">Cluster + PRM top-3</td>
+                    <th scope="row" class="policy">Cluster + PRM top-3</th>
                     <td class="n"><span class="pos">+0.89</span> / <span class="pos">+1.03</span></td>
                     <td>Smallest observed worst case of any adaptive row: −1.33 / −1.00.</td>
                   </tr>
                   <tr class="is-lead">
                     <td>No labels, ~1.3× scoring, prioritise robust mean gain</td>
-                    <td class="policy">PRM + V4-2B fusion</td>
+                    <th scope="row" class="policy">PRM + V4-2B fusion</th>
                     <td class="n"><span class="pos">+2.35</span> / <span class="pos">+1.95</span></td>
                     <td>CI above zero on both banks; observed worst −3.33 / −4.00, on strong-PRM targets where mixing dilutes.</td>
                   </tr>
                   <tr class="is-lead">
                     <td>m=75 labels available; want adaptive safety at 1× test cost</td>
-                    <td class="policy">PVA-Adapt PRM-only</td>
+                    <th scope="row" class="policy">PVA-Adapt PRM-only</th>
                     <td class="n"><span class="pos">+2.26</span> / <span class="pos">+1.93</span></td>
                     <td>CI above zero on both banks; the safest adaptive option evaluated — worst −1.87 / −2.12.</td>
                   </tr>
@@ -1060,8 +1073,8 @@
       <!-- ========================================================= -->
       <!-- FOOTER / citation                                         -->
       <!-- ========================================================= -->
-      <footer class="footer" id="cite">
-        <h3>Cite this work</h3>
+      <section class="footer" id="cite" aria-labelledby="cite-h">
+        <h2 id="cite-h">Cite this work</h2>
         <div class="bibtex">
           <button class="bibtex__copy" id="copy-bib" title="Copy BibTeX">Copy</button>
           <pre id="bibtex-block">@inproceedings{li2026targetlocal,
@@ -1079,8 +1092,7 @@
           Numbers on this page follow the camera-ready revision; the paper, code, and score matrices will be
           linked here once released.
         </p>
-      </footer>
-
+      </section>
     </main>
   </div>
 

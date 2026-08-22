@@ -75,8 +75,26 @@
      Tiny SVG helpers
      ====================================================================== */
 
-  function svgOpen(w, h) {
-    return '<svg viewBox="0 0 ' + w + ' ' + h + '" role="img" preserveAspectRatio="xMidYMid meet">';
+  var uid = 0;
+  function svgOpen(w, h, name) {
+    var id = 'cht' + (++uid);
+    return '<svg viewBox="0 0 ' + w + ' ' + h + '" role="img" preserveAspectRatio="xMidYMid meet"' +
+           ' aria-labelledby="' + id + '"><title id="' + id + '">' + esc(name || 'chart') + '</title>';
+  }
+
+  /* A screen reader cannot read an SVG scatter, and two of these charts hold numbers
+     that appear nowhere else in the document. Emit the same rows as a real table,
+     visually hidden, so the data is reachable rather than merely decorative. */
+  function srTable(caption, headers, rows) {
+    var out = '<table class="sr-only"><caption>' + esc(caption) + '</caption><thead><tr>';
+    headers.forEach(function (h) { out += '<th scope="col">' + esc(h) + '</th>'; });
+    out += '</tr></thead><tbody>';
+    rows.forEach(function (r) {
+      out += '<tr><th scope="row">' + esc(r[0]) + '</th>';
+      r.slice(1).forEach(function (c) { out += '<td>' + esc(c) + '</td>'; });
+      out += '</tr>';
+    });
+    return out + '</tbody></table>';
   }
   function esc(s) {
     return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
@@ -114,7 +132,7 @@
     var H = padT + HEADROOM.length * rowH + padB;
     var max = 60;
     var sx = function (v) { return x0 + (v / max) * (x1 - x0); };
-    var s = svgOpen(W, H);
+    var s = svgOpen(W, H, 'Mean pick@1 for three reference points on the 22-generator panel: fixed PRM-7B, the per-target oracle, and the per-problem oracle.');
 
     /* gridlines every 10 points */
     for (var g = 0; g <= max; g += 10) {
@@ -149,7 +167,7 @@
     var H = padT + WINNERS.length * rowH + padB;
     var max = 9;
     var sx = function (v) { return x0 + (v / max) * (x1 - x0); };
-    var s = svgOpen(W, H);
+    var s = svgOpen(W, H, 'Gain of the best local verifier over fixed PRM-7B for each of the nine targets where PRM is not the local winner.');
 
     for (var g = 0; g <= max; g += 2) {
       s += line(sx(g), padT, sx(g), padT + WINNERS.length * rowH, g === 0 ? 'axis-line' : 'grid-line');
@@ -173,6 +191,11 @@
     });
 
     s += '</svg>';
+    s += srTable('Best local verifier gain over fixed PRM-7B, in percentage points',
+                 ['Target', 'Gain (pp)'],
+                 WINNERS.map(function (d) {
+                   return [d.label, d.value > 0 ? '+' + d.value.toFixed(2) : '0.00 (fixed PRM is the local winner)'];
+                 }));
     mount('chart-winners', s);
   }
 
@@ -188,7 +211,7 @@
     var sy = function (v) { return T + (yMax - v) / (yMax - yMin) * (H - T - B); };
     var lg = function (chars) { return Math.log(chars) / Math.LN10; };
 
-    var s = svgOpen(W, H);
+    var s = svgOpen(W, H, 'Answer-cluster entropy against candidate length for eight targets across two scale sweeps, coloured by observed verifier regime.');
 
     /* grid */
     var yt = [3.0, 3.25, 3.5, 3.75, 4.0];
@@ -237,7 +260,7 @@
     var vMin = -5, vMax = 4;
     var sx = function (v) { return x0 + (v - vMin) / (vMax - vMin) * (x1 - x0); };
     var bottom = padT + POLICIES.length * rowH;
-    var s = svgOpen(W, H);
+    var s = svgOpen(W, H, 'Forest plot of mean delta pick@1 with 95% confidence intervals for seven policies against fixed PRM-7B.');
 
     for (var g = vMin; g <= vMax; g += 1) {
       if (g === 0) continue;
@@ -279,7 +302,7 @@
     var yMin = -1.5, yMax = 3.5;
     var sx = function (v) { return L + (v - xMin) / (xMax - xMin) * (W - L - R); };
     var sy = function (v) { return T + (yMax - v) / (yMax - yMin) * (H - T - B); };
-    var s = svgOpen(W, H);
+    var s = svgOpen(W, H, 'Label-budget curve: mean delta pick@1 against fixed PRM for PVA-Adapt full-7 and PVA-Calibrate, at 20 to 100 calibration probes.');
 
     [-1, 0, 1, 2, 3].forEach(function (v) {
       s += line(L, sy(v), W - R, sy(v), v === 0 ? 'zero-line' : 'grid-line');
@@ -315,6 +338,13 @@
     s += series('adapt', 'band-a', 'line-a', 'dot-prm');
 
     s += '</svg>';
+    s += srTable('Label-budget curve: mean delta pick@1 vs fixed PRM, with 95% confidence intervals',
+                 ['Calibration probes', 'PVA-Adapt full-7', 'PVA-Calibrate'],
+                 MCURVE.m.map(function (m, i) {
+                   return ['m=' + m,
+                           sign(MCURVE.adapt.mean[i]) + ' [' + sign(MCURVE.adapt.lo[i]) + ', ' + sign(MCURVE.adapt.hi[i]) + ']',
+                           sign(MCURVE.calib.mean[i]) + ' [' + sign(MCURVE.calib.lo[i]) + ', ' + sign(MCURVE.calib.hi[i]) + ']'];
+                 }));
     mount('chart-mcurve', s);
   }
 
@@ -387,6 +417,19 @@
       });
     }, { rootMargin: '0px 0px -60px 0px' });
     nodes.forEach(function (n) { io.observe(n); });
+
+    /* Anything still unrevealed must not stay invisible. Printing lays the whole
+       document out without ever scrolling it, and screenshot and preview tools do
+       the same, so force everything visible before print and again on a timer. */
+    var revealAll = function () {
+      nodes.forEach(function (n) { n.classList.add('is-in'); });
+    };
+    if (window.matchMedia) {
+      var mq = window.matchMedia('print');
+      if (mq.addEventListener) { mq.addEventListener('change', function (e) { if (e.matches) revealAll(); }); }
+    }
+    window.addEventListener('beforeprint', revealAll);
+    setTimeout(revealAll, 4000);
   }
 
   function initCopy() {
