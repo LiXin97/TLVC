@@ -17,23 +17,21 @@ This directory is the whole repo. Anything that is not meant to be public —
 review-cycle drafts, working notes, submission-time PDFs — lives one level up in
 the parent folder and is therefore never inside the repository at all.
 
-The only PDF that belongs here is the camera-ready. Drop it in as `paper.pdf` and
-the hero link works with no other edit; `.gitignore` excludes every other `*.pdf`
-as a second line of defence.
+The only PDF that belongs here is the camera-ready; `.gitignore` excludes every
+other `*.pdf` as a second line of defence.
 
 ---
 
-## Placeholder links to replace
+## When the paper is public
 
-Three hero links in `index.html` are placeholders (marked with a `TODO(author)`
-comment right above them), plus one in the top nav:
+The Paper and arXiv buttons are hidden (commented out in the hero of `index.html`)
+so the live page has no dead links. To bring them back:
 
-| Where | Current value | Replace with |
-| --- | --- | --- |
-| Hero — Paper | `./paper.pdf` | drop the camera-ready PDF in this folder as `paper.pdf` |
-| Hero — arXiv | `https://arxiv.org/abs/XXXX.XXXXX` | the real arXiv ID once posted |
-| Hero + top nav — Code | `https://github.com/LiXin97/TLVC` | the real repo, if the name differs |
-| Hero — "links coming soon" pill | — | delete the `<span class="pill pill--soon">` once the three above are live |
+1. Drop the camera-ready PDF in this folder as `paper.pdf`.
+2. Replace `https://arxiv.org/abs/XXXX.XXXXX` with the real arXiv ID.
+3. Uncomment the two pills and delete the "Paper coming soon" `<span class="pill pill--soon">`.
+
+The Code button (`https://github.com/LiXin97/TLVC`) is live.
 
 Also worth a second look before publishing:
 
