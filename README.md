@@ -27,7 +27,8 @@ other `*.pdf` as a second line of defence.
 The paper is in the ACL Anthology: <https://aclanthology.org/2026.findings-emnlp.374/>.
 The Paper (PDF) and ACL Anthology buttons in the hero of `index.html` point there.
 
-The Code button (`https://github.com/LiXin97/TLVC`) is live.
+There is no Code button yet: `code/` and `data/` are still empty. Put it back in the hero when they are released,
+and on lixin.ai too (`_styles/v5/_build.py`, the TLVC entry).
 
 Also worth a second look before publishing:
 
