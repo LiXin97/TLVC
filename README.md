@@ -22,14 +22,10 @@ other `*.pdf` as a second line of defence.
 
 ---
 
-## When the paper is public
+## Paper links
 
-The Paper and arXiv buttons are hidden (commented out in the hero of `index.html`)
-so the live page has no dead links. To bring them back:
-
-1. Drop the camera-ready PDF in this folder as `paper.pdf`.
-2. Replace `https://arxiv.org/abs/XXXX.XXXXX` with the real arXiv ID.
-3. Uncomment the two pills and delete the "Paper coming soon" `<span class="pill pill--soon">`.
+The paper is in the ACL Anthology: <https://aclanthology.org/2026.findings-emnlp.374/>.
+The Paper (PDF) and ACL Anthology buttons in the hero of `index.html` point there.
 
 The Code button (`https://github.com/LiXin97/TLVC`) is live.
 
@@ -38,8 +34,6 @@ Also worth a second look before publishing:
 - **Affiliation line** in the hero byline currently reads *"Nanyang Technological
   University, Singapore"* for all three authors. Correct it if any coauthor is
   elsewhere.
-- **BibTeX** in the footer has no pages/publisher fields yet — swap in the ACL
-  Anthology entry when the proceedings appear.
 
 ## Deploying
 
